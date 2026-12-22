@@ -1,3 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 48" fill="white">
-<path fill-rule="evenodd" d="M13 4H32C47 4 52 12 48 25C44 38 35 44 21 44H1L13 4ZM22 14L16 34H23C30 34 34 31 36 24C38 17 36 14 29 14Z"/>
-<path d="M55 4H85L82 14H64L62 20H78L75 30H59L55 44H43Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 46" fill="none">
+  <defs>
+    <linearGradient id="glass" x2=".84" y2="1">
+      <stop stop-color="#fff"/><stop offset=".54" stop-color="#efefff"/>
+      <stop offset=".78" stop-color="#c3c8f1"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <path stroke="url(#glass)" stroke-width="5" d="M4 41V5h14a18 18 0 0 1 0 36H4Zm38 2V5h25M42 22h21"/>
+</svg>

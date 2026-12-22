@@ -21,8 +21,8 @@ export function startRenderer(canvas:HTMLCanvasElement, available:(renderer?:Ren
       let pending:Command|undefined, busy=false, shown=false;
       const port:Renderer={
         resize:(layout:Layout)=>post({kind:'resize',layout}),
-        paint(time,light,wave){
-          const command:Command={kind:'draw',time,light,wave};
+        paint(frame){
+          const command:Command={kind:'draw',frame};
           if(busy){pending=command;return}
           busy=true;
           post(command);

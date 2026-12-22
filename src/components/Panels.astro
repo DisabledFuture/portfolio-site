@@ -1,29 +1,34 @@
 ---
 import Icon from './Icon.astro';
 interface Props {github:string}
-const {github} = Astro.props;
-const views = ['Projects','Links'];
+const {github}=Astro.props;
 ---
-{views.map(label => (
-  <dialog id={label.toLowerCase()} aria-labelledby={label+'-title'} class="glass panel">
-    <div class="panel-title">
-      <h2 id={label+'-title'}>{label}</h2>
-      <form method="dialog"><button class="circle glass specular" aria-label="Close"><Icon name="close"/></button></form>
+<section class="deck" aria-label="Projects and links">
+  <div class="sheets" aria-hidden="true">
+    <div class="sheet"></div><div class="sheet"></div><div class="sheet"></div>
+  </div>
+
+  <a class="cover" href={github+'?tab=repositories'} data-view="projects" aria-controls="projects">
+    <svg class="stack-icon" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <path d="M3 10.3 16 4l13 6.3-13 6.3zM3 16l13 6.3L29 16M3 21.8 16 28l13-6.2"/>
+    </svg>
+    <span class="caption">Projects <Icon name="out" size={32}/></span>
+  </a>
+
+  <div class="spread" inert>
+    <div class="heading">
+      <h2 tabindex="-1">Projects</h2>
+      <button class="close" data-view="home" aria-label="Close and return home"><Icon name="close" size={22}/></button>
     </div>
-    {label==='Projects' && (
-      <div class="slots">
-        {['01','02','03'].map(n=>(
-          <div class="slot"><Icon name="projects" size={23}/><span>Project {n}</span><small>Empty</small></div>
-        ))}
-      </div>
-    )}
-    {label==='Links' && (
-      <div class="link-list">
-        <a href={github} target="_blank" rel="noopener"><Icon name="github"/> GitHub <Icon name="out" size={17}/></a>
-        <a href={github+'/portfolio-site'} target="_blank" rel="noopener"><Icon name="code"/> Site source <Icon name="out" size={17}/></a>
-        <button data-copy><Icon name="links"/> Copy site link <Icon name="copy" size={17}/></button>
-        <input type="text" readonly aria-label="Site URL" hidden/>
-      </div>
-    )}
-  </dialog>
-))}
+    <div class="rows" id="projects" inert>
+      {['01','02','03'].map(n=>(
+        <div class="slot"><span>Project {n}</span><small>Empty</small></div>
+      ))}
+    </div>
+    <div class="rows" id="links" inert>
+      <a href={github} target="_blank" rel="noopener"><Icon name="github"/> GitHub <Icon name="out" size={17}/></a>
+      <a href={github+'/portfolio-site'} target="_blank" rel="noopener"><Icon name="code"/> Site source <Icon name="out" size={17}/></a>
+      <button data-copy><Icon name="links"/> Copy site link <Icon name="copy" size={17}/></button>
+    </div>
+  </div>
+</section>

@@ -4,23 +4,24 @@ This is a static Astro site. Use Node 22.24 or a compatible newer release. Run `
 
 ## Content
 
-The home screen has a profile with the original full-color GitHub avatar and a Projects folder. Its three slots stay empty until real work is added. Links opens a panel with GitHub, the source repository and a copy-link action. Only the visitor’s motion preference is saved locally.
+The full-color GitHub avatar and name sit beside three overlapping sheets. A click, tap or sideways drag opens the stack into the three empty project slots. Links uses those same sheets for GitHub, the source repository and the copy action. Home, Escape and browser Back close the open list. The motion preference stays on the visitor’s device.
 
 ## Component sources
 
-The starting point was the [Jimo catalog at 76ffb30](https://github.com/chengangrun-ai/jimo/tree/76ffb3009f897ddb3536324875cfe47b01fa9a8b/data/code/free). This site adapts the free [React Bits](https://github.com/DavidHDev/react-bits) components by David Haz for a static Astro page. See the [React Bits notice](public/react-bits-license.txt) and [Manrope notice](public/manrope-license.txt). Both ship with the production files.
+The component starting point was the [Jimo catalog at 76ffb30](https://github.com/chengangrun-ai/jimo/tree/76ffb3009f897ddb3536324875cfe47b01fa9a8b/data/code/free). This site adapts the free [React Bits](https://github.com/DavidHDev/react-bits) components by David Haz for a static Astro page. See the [React Bits notice](public/react-bits-license.txt) and [Manrope notice](public/manrope-license.txt). Both ship with the production files.
 
 | Component in Jimo | How it fits this page |
 | --- | --- |
-| [Magic Bento](https://reactbits.dev/c/components/magic-bento) | A shared pointer, cached panel positions, spring response and a click wave across adjacent panels. |
-| [Glass Surface](https://reactbits.dev/c/components/glass-surface) | The refraction and RGB displacement idea informed a new fragment shader for both cards. Each color channel focuses at a slightly different depth in the curved edge. |
+| [Magic Bento](https://reactbits.dev/c/components/magic-bento) | A shared pointer, cached element bounds, spring response and a wave that travels across the glass when pressed. |
+| [Glass Surface](https://reactbits.dev/c/components/glass-surface) | A new fragment shader samples the live backing surface at different offsets for each color channel along the curved rims. |
 | [Specular Button](https://reactbits.dev/c/components/specular-button) | Perimeter math places the highlight along a capsule as the pointer travels over it. |
-| [Profile Card](https://reactbits.dev/c/components/profile-card) | The avatar responds to movement at a different depth from the card. Its original colors are preserved. |
+| [Profile Card](https://reactbits.dev/c/components/profile-card) | The portrait and glass stack respond to the pointer at different depths. The avatar retains its original colors. |
 | [Pill Nav](https://reactbits.dev/c/components/pill-nav) | Two spring-driven edges stretch and compress the selected tab. Keyboard focus also moves it. |
-| [Folder](https://reactbits.dev/c/components/folder) | The Projects folder uses the tabbed back, offset paper positions and hinged flap adapted to inline SVG and CSS. |
 
 ## Rendering
 
-One transparent WebGL 2 canvas sits behind both cards. Each card has its own viewport, drawn in one pass. The shader computes a curved surface normal, bends and reflects virtual studio lighting and moves highlights with the pointer and tap waves. The colored caustics approximate light traveling through thick glass. No screen capture, rendered image sequence or environment map is required.
+The Android reference informed the polished edges and light inside the glass. [Apple’s Liquid Glass presentation](https://developer.apple.com/videos/play/wwdc2025/219/) informed how the controls pick up the surrounding color and change shape with input.
 
-Where supported, an OffscreenCanvas worker renders at most 720,000 pixels. The renderer slows down when idle, reduces resolution during sustained slow frames and sleeps when the page is hidden. Reduced motion and the pause button both stop continuous rendering. The controls stay in HTML. Browsers without WebGL use CSS highlights and shadows. All runtime assets come from the same origin.
+One WebGL 2 context renders the moving backdrop to a texture. Each glass surface refracts that texture using its own geometry. On the stack, only the bounds of the rear sheets are copied back into the texture. The sheet on top can bend the edges of the sheets below. All text, links and controls are native HTML. The same spring positions drive the visible sheets and their hit areas.
+
+Where available, an OffscreenCanvas worker draws the scene with a budget of approximately 1.48 million pixels. The renderer slows down when idle, scales down on sustained slow frames and stops when hidden. The pause button and reduced motion setting stop continuous rendering. CSS provides a simpler fallback when WebGL is unavailable. The site loads all assets from its own origin.

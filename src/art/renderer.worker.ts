@@ -1,9 +1,9 @@
-import { createFilm, type Layout } from './glass';
+import { createFilm, type Layout, type Frame } from './glass';
 
 export type Command =
   | { kind:'init', canvas:OffscreenCanvas }
   | { kind:'resize', layout:Layout }
-  | { kind:'draw', time:number, light:Float32Array, wave:Float32Array };
+  | { kind:'draw', frame:Frame };
 
 let film: Awaited<ReturnType<typeof createFilm>>;
 async function init(canvas:OffscreenCanvas) {
@@ -24,7 +24,7 @@ self.onmessage=(e:MessageEvent<Command>)=>{
       break;
     case 'resize': film?.resize(cmd.layout);break;
     case 'draw':
-      film?.paint(cmd.time,cmd.light,cmd.wave);
+      film?.paint(cmd.frame);
       self.postMessage('drawn');
       break;
   }

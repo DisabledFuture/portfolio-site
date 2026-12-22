@@ -1,10 +1,8 @@
 ---
 import Icon from '../components/Icon.astro';
-import Folder from '../components/Folder.astro';
 import Panels from '../components/Panels.astro';
 import font from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import '../style.css';
-import '../folder.css';
 
 const name = 'DisabledFuture';
 const github = 'https://github.com/' + name;
@@ -14,63 +12,58 @@ const github = 'https://github.com/' + name;
   <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-    <meta name="theme-color" content="#0c0c0f"/>
+    <meta name="theme-color" content="#06060a"/>
     <meta name="description" content="DisabledFuture’s profile, projects and links."/>
     <title>{name}</title>
-    <noscript>
-      <style is:inline>
-        .shell nav,.shell .motion,.shell .actions button {display:none}
-      </style>
-    </noscript>
     <link rel="icon" type="image/svg+xml" href="/df.svg"/>
     <link rel="preload" as="font" type="font/woff2" href={font} crossorigin/>
+    <noscript><style is:inline>.shell nav {display:none}</style></noscript>
   </head>
   <body>
+    <canvas aria-hidden="true"></canvas>
     <div class="shell">
       <header>
-        <a class="brand" href="./" aria-label="DisabledFuture home"><img src="/df.svg" width="62" height="35" alt="DF"/></a>
-        <nav class="glass" aria-label="Main">
+        <a class="brand" href="./" data-view="home" aria-label="DisabledFuture home">
+          <img src="/df.svg" width="54" height="34" alt="DF"/>
+        </a>
+        <nav class="optic" aria-label="Main">
           <span class="indicator" aria-hidden="true"></span>
           {['Home','Projects','Links'].map((label,i) => (
-            <a href={i ? '#'+label.toLowerCase() : '#home'} data-view={label.toLowerCase()} aria-current={!i?'page':undefined}>
-              <Icon name={label.toLowerCase()} size={17}/><span>{label}</span>
+            <a href={'#'+label.toLowerCase()} data-view={label.toLowerCase()} aria-current={!i?'page':undefined}>
+              {label}
             </a>
           ))}
         </nav>
-        <button class="motion circle glass specular" hidden aria-label="Pause motion" title="Pause motion">
+        <button class="motion circle optic" hidden aria-label="Pause motion" title="Pause motion">
           <Icon name="pause" size={17}/><Icon name="play" size={17}/>
         </button>
       </header>
 
       <main id="home">
-        <canvas aria-hidden="true"></canvas>
-        <section class="tile profile glass" aria-labelledby="name">
-          <div class="identity">
-            <a class="avatar" href={github} target="_blank" rel="noopener" aria-label="DisabledFuture on GitHub">
-              <img src="/avatar.jpg" alt="DisabledFuture’s GitHub avatar" width="415" height="415" draggable="false" fetchpriority="high"/>
+        <section class="profile" aria-labelledby="name">
+          <a class="avatar optic" href={github} target="_blank" rel="noopener" aria-label="DisabledFuture on GitHub">
+            <img src="/avatar.jpg" alt="DisabledFuture’s GitHub avatar" width="415" height="415" draggable="false" fetchpriority="high"/>
+          </a>
+          <h1 id="name">{name}</h1>
+          <div class="actions">
+            <a class="github optic" href={github} target="_blank" rel="noopener">
+              <Icon name="github" size={20}/> GitHub <Icon name="out" size={15}/>
             </a>
-            <h1 id="name">{name}</h1>
-            <div class="actions">
-              <a class="github glass specular" href={github} target="_blank" rel="noopener">
-                <Icon name="github" size={19}/> GitHub <Icon name="out" size={15}/>
-              </a>
-              <button class="circle glass specular copy" data-copy title="Copy site link" aria-label="Copy site link" hidden><Icon name="links" size={21}/></button>
-            </div>
+            <button class="circle optic copy" data-copy title="Copy site link" aria-label="Copy site link" hidden>
+              <Icon name="links" size={20}/><Icon name="check" size={20}/>
+            </button>
           </div>
         </section>
-        <a class="tile glass collection" href={github+'?tab=repositories'} data-view="projects" aria-haspopup="dialog">
-          <Folder />
-          <span class="caption">
-            <span><strong>Projects</strong><small>0 projects</small></span>
-            <span class="circle glass"><Icon name="out" size={21}/></span>
-          </span>
-        </a>
+        <Panels github={github} />
       </main>
 
       <footer>© {new Date().getFullYear()} {name}</footer>
     </div>
-    <Panels github={github} />
     <div id="toast" role="status" aria-live="polite"></div>
+    <dialog id="share" aria-label="Copy site link">
+      <form method="dialog"><label for="address">Site link</label><button aria-label="Close"><Icon name="close"/></button></form>
+      <input type="text" id="address" readonly/>
+    </dialog>
     <script>import '../main';</script>
   </body>
 </html>

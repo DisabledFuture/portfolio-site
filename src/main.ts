@@ -4,105 +4,163 @@ import './panels.css';
 const get=<T extends HTMLElement=HTMLElement>(s:string)=>document.querySelector<T>(s)!;
 const root=document.documentElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const stored=(key:string)=>{try{return localStorage.getItem('df-'+key)}catch{return null}};
-function save(key:string,value:string) {
-  try {localStorage.setItem('df-'+key,value);return true} catch {return false}
-}
-
-const toast=get('#toast');
-let toastTimer=0;
-function message(text:string) {
-  clearTimeout(toastTimer);
-  const parent=document.querySelector('dialog[open]')||document.body;
-  if(parent!==toast.parentElement) parent.append(toast);
-  toast.textContent=text;
-  toast.classList.add('show');
-  toastTimer=window.setTimeout(()=>toast.classList.remove('show'),1900);
-}
-
-// Preferences are local to this visitor and never sent to the site owner.
 const pause=get<HTMLButtonElement>('.motion');
-let moving=!reduce.matches && stored('motion')!=='off';
+const deck=get('.deck');
+const spread=get('.spread');
+const title=get('h2');
+const cover=get('.cover');
+const share=get<HTMLDialogElement>('#share');
+let paused=false;
+try {paused=localStorage.getItem('df-motion')==='off'} catch {}
+let moving=!reduce.matches && !paused;
 const select=pillNav(get('nav'),()=>moving);
+pause.hidden=false;
 const effects=lighting(moving);
-function setMotion(on:boolean,remember=true) {
+
+function setMotion(on:boolean) {
   moving=on;
   root.classList.toggle('still',!on);
   root.classList.toggle('animated',on);
   pause.title=on?'Pause motion':'Play motion';
   pause.setAttribute('aria-label',pause.title);
   effects.motion(on);
-  if(remember)save('motion',on?'on':'off');
 }
-setMotion(moving,false);
+setMotion(moving);
 if(moving) {
   root.classList.add('arriving');
-  setTimeout(()=>root.classList.remove('arriving'),950);
+  setTimeout(()=>root.classList.remove('arriving'),1250);
 }
-pause.hidden=false;
-pause.onclick=()=>setMotion(!moving);
-reduce.onchange=()=>setMotion(!reduce.matches && stored('motion')!=='off',false);
+pause.onclick=()=>{
+  paused=moving;
+  setMotion(!moving);
+  try {localStorage.setItem('df-motion',moving?'on':'off')} catch {}
+};
+reduce.onchange=()=>setMotion(!reduce.matches && !paused);
 
-const panels=[...document.querySelectorAll('dialog')];
-function openPanel(id:string,trigger?:HTMLElement) {
-  const next=panels.find(d=>d.id===id);
-  const old=panels.find(d=>d.open);
-  if (old===next) return;
-  if (old) old.close();
-  if(!next) {select('home');return}
-  if (trigger && location.hash!=='#'+id) history.pushState({panel:id},'','#'+id);
+let view='home';
+let focusFrom:HTMLElement=cover;
+function show(id:string,trigger?:HTMLElement) {
+  if(id!=='projects'&&id!=='links') id='home';
+  if(view===id) return;
+  const open=id!=='home';
+  if(trigger && view==='home') focusFrom=trigger;
+  const restore=deck.contains(document.activeElement);
+  view=id;
+  deck.dataset.view=id;
+  cover.inert=open;
+  spread.inert=!open;
+  get('#projects').inert=id!=='projects';
+  get('#links').inert=id!=='links';
+  title.textContent=id==='links'?'Links':'Projects';
   select(id);
-  next.showModal();
-  if (moving) {
-    const r=trigger?.getBoundingClientRect();
-    const dx=r ? r.left+r.width/2-innerWidth/2 : 0;
-    const dy=r ? r.top+r.height/2-innerHeight/2 : 35;
-    next.animate([
-      {opacity:0,transform:'translate('+dx*.19+'px,'+dy*.19+'px) scale(.82)'},
-      {opacity:1,transform:'translate(0,0) scale(1)'}
-    ],{duration:390,easing:'cubic-bezier(.2,1,.3,1.09)'});
+  effects.view(id);
+  if(open) {
+    if(trigger===cover || restore) title.focus({preventScroll:true});
+    if(trigger && deck.getBoundingClientRect().bottom>innerHeight-10)
+      deck.scrollIntoView({block:'center',behavior:moving?'smooth':'instant'});
+  } else if(restore) focusFrom.focus({preventScroll:true});
+}
+function navigate(id:string,trigger?:HTMLElement) {
+  if(id===view) return;
+  if(id==='home' && history.state?.deck) {
+    history.back();
+    return;
   }
+  if(id==='home') history.replaceState(null,'',location.pathname+location.search);
+  else if(view==='home') history.pushState({deck:true},'','#'+id);
+  else history.replaceState(history.state,'','#'+id);
+  show(id,trigger);
 }
-for(const dialog of panels) {
-  dialog.addEventListener('click',e=>{
-    if(e.target!==dialog)return;
-    const r=dialog.getBoundingClientRect();
-    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
-  });
-  dialog.onclose=()=>{
-    if(!panels.some(d=>d.open)) select('home');
-    if(toast.parentElement===dialog){toast.classList.remove('show');document.body.append(toast)}
-    if(!dialog.open && location.hash==='#'+dialog.id) {
-      if(history.state?.panel===dialog.id) history.back();
-      else history.replaceState(null,'',location.pathname+location.search);
-    }
-  };
+// A sideways pull scrubs the transition on touch and desktop. Vertical
+// movement stays available to the browser on short screens.
+let drag:{id:number; x:number; distance:number; startView:string}|undefined;
+let suppressClick=false;
+deck.addEventListener('dragstart',e=>e.preventDefault());
+deck.addEventListener('pointerdown',e=>{
+  suppressClick=false;
+  if(!moving||!e.isPrimary||e.button!==0||e.ctrlKey||e.metaKey||
+      (e.target as Element).closest('.close'))return;
+  drag={id:e.pointerId,x:e.clientX,distance:0,startView:view};
+});
+deck.addEventListener('pointermove',e=>{
+  if(e.pointerId!==drag?.id)return;
+  const dx=Math.abs(e.clientX-drag.x);
+  if(dx<9 && !suppressClick) return;
+  if(!suppressClick){
+    suppressClick=true;
+    deck.setPointerCapture(e.pointerId);
+    deck.classList.add('pulling');
+  }
+  drag.distance=Math.min(1,dx/(deck.clientWidth*.44));
+  effects.pull(drag.distance);
+});
+function finishPull(e:PointerEvent) {
+  if(e.pointerId!==drag?.id)return;
+  const {distance,startView}=drag;
+  drag=undefined;
+  deck.classList.remove('pulling');
+  if(!suppressClick)return;
+  effects.pull(0);
+  if(distance>.42 && view===startView && e.type==='pointerup')
+    navigate(view==='home'?'projects':'home',cover);
 }
+window.addEventListener('pointerup',finishPull);
+window.addEventListener('pointercancel',finishPull);
+// Touch begins with implicit capture on the child. Ignore its loss when
+// the deck takes over the horizontal gesture.
+deck.addEventListener('lostpointercapture',e=>{
+  if(e.target===deck)finishPull(e);
+});
+deck.addEventListener('click',e=>{
+  if(suppressClick && e.detail) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    suppressClick=false;
+  }
+},true);
+deck.addEventListener('click',e=>{
+  if(!e.defaultPrevented && view==='home' && e.target===deck) navigate('projects',cover);
+});
 for(const item of document.querySelectorAll<HTMLElement>('[data-view]')){
   item.onclick=e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
     e.preventDefault();
-    openPanel(item.dataset.view!,item);
-    if(item.dataset.view==='home')window.scrollTo({top:0,behavior:moving?'smooth':'instant'});
+    const id=item.dataset.view!;
+    navigate(id,item);
+    if(id==='home') window.scrollTo({top:0,behavior:moving?'smooth':'instant'});
   };
 }
-const syncPanel=()=>openPanel(location.hash.slice(1));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!share.open) navigate('home');
+});
+const syncPanel=()=>show(location.hash.slice(1));
 window.addEventListener('popstate',syncPanel);
 window.addEventListener('hashchange',syncPanel);
 syncPanel();
 
+const toast=get('#toast');
+let timer=0;
 for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
   button.hidden=false;
   button.onclick=async()=>{
     const url=location.protocol==='file:'?'https://disabledfuture.pages.dev/':new URL(location.pathname,location.origin).href;
     try {
       await navigator.clipboard.writeText(url);
-      message('Site link copied');
+      clearTimeout(timer);
+      toast.textContent='Site link copied';
+      toast.classList.add('show');
+      root.classList.add('copied');
+      timer=window.setTimeout(()=>{
+        toast.classList.remove('show');
+        root.classList.remove('copied');
+      },1750);
     } catch {
-      if(!get<HTMLDialogElement>('#links').open)openPanel('links',button);
-      const field=get<HTMLInputElement>('#links input');
-      field.value=url;field.hidden=false;field.focus();field.select();
+      const field=get<HTMLInputElement>('#address');
+      field.value=url;
+      share.showModal();
+      field.focus();field.select();
     }
   };
 }
+share.onclick=e=>{if(e.target===share)share.close()};
 effects.measure();
