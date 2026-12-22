@@ -4,7 +4,7 @@ This is a static Astro site. Use Node 22.24 or a compatible newer release. Run `
 
 ## Content
 
-The full-color GitHub avatar and name sit beside three overlapping sheets. A click, tap or sideways drag opens the stack into the three empty project slots. Links uses those same sheets for GitHub, the source repository and the copy action. Home, Escape and browser Back close the open list. The motion preference stays on the visitor’s device.
+The full-color GitHub avatar and name sit beside three overlapping sheets. A click, tap or sideways drag opens the stack into the three empty project slots. Links uses those same sheets for GitHub, the source repository and the copy action. Home, Escape and browser Back close the open list. The page follows the visitor’s system setting for reduced motion, including changes made while the page is open.
 
 ## Component sources
 
@@ -22,6 +22,8 @@ The component starting point was the [Jimo catalog at 76ffb30](https://github.co
 
 The Android reference informed the polished edges and light inside the glass. [Apple’s Liquid Glass presentation](https://developer.apple.com/videos/play/wwdc2025/219/) informed how the controls pick up the surrounding color and change shape with input.
 
-One WebGL 2 context renders the moving backdrop to a texture. Each glass surface refracts that texture using its own geometry. On the stack, only the bounds of the rear sheets are copied back into the texture. The sheet on top can bend the edges of the sheets below. All text, links and controls are native HTML. The same spring positions drive the visible sheets and their hit areas.
+The [Prismatic Slats preview in Jimo](https://github.com/chengangrun-ai/jimo/blob/76ffb3009f897ddb3536324875cfe47b01fa9a8b/public/previews/components/prismatic-slats-dark.webp) and [the public React Bits controls](https://pro.reactbits.dev/docs/components/prismatic-slats) guided the background. The shaders here are original. Eight flutes at 28 degrees bend the light on desktop. Wider flutes keep the reflections visible in portrait orientation.
 
-Where available, an OffscreenCanvas worker draws the scene with a budget of approximately 1.48 million pixels. The renderer slows down when idle, scales down on sustained slow frames and stops when hidden. The pause button and reduced motion setting stop continuous rendering. CSS provides a simpler fallback when WebGL is unavailable. The site loads all assets from its own origin.
+One WebGL 2 context handles the liquid, the flutes and the interface. [The liquid shader](src/art/liquid.frag.glsl) carries color from one frame to the next in two small textures. Pointer and touch strokes stir the color and leave a fading trail. [The slats shader](src/art/slats.frag.glsl) samples that texture at slightly different offsets for the red and blue light, with violet between them. The controls and cards refract the resulting image using their own geometry. On the stack, only the bounds of the rear sheets are copied back into the texture. The sheet on top can bend the edges of the sheets below. All text, links and controls are native HTML. The same spring positions drive the visible sheets and their hit areas.
+
+Where available, an OffscreenCanvas worker draws the scene with a budget of approximately 1.48 million pixels. The renderer slows down when idle, scales down on sustained slow frames and stops when hidden. Reduced motion stops continuous rendering. CSS draws the diagonal glass while WebGL starts or when it is unavailable. The site loads all assets from its own origin.

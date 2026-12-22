@@ -34,9 +34,6 @@ const github = 'https://github.com/' + name;
             </a>
           ))}
         </nav>
-        <button class="motion circle optic" hidden aria-label="Pause motion" title="Pause motion">
-          <Icon name="pause" size={17}/><Icon name="play" size={17}/>
-        </button>
       </header>
 
       <main id="home">
@@ -56,8 +53,6 @@ const github = 'https://github.com/' + name;
         </section>
         <Panels github={github} />
       </main>
-
-      <footer>© {new Date().getFullYear()} {name}</footer>
     </div>
     <div id="toast" role="status" aria-live="polite"></div>
     <dialog id="share" aria-label="Copy site link">

@@ -13,10 +13,8 @@
 :root:not(.ready) .sheet {-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
 .sheet:first-child {transform:translate(-54%,-64%) rotate(-11deg)}
 .sheet:nth-child(2) {transform:translate(-50%,-47%) rotate(-5.5deg)}
-.ready .sheet {
-  background:transparent;
-  box-shadow:0 14px 35px -10px #02010a3b
-}
+.ready .sheet {background:transparent;box-shadow:none}
+.ready .sheet:last-child,.ready .deck:has(.cover[inert]) .sheet {box-shadow:0 16px 40px -12px #02010a4d}
 .cover {touch-action:pan-y pinch-zoom;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(23px,2.5vw,38px)}
 .cover,.spread {transition:opacity .27s,filter .36s var(--ease)}
 .cover[inert],.spread[inert] {pointer-events:none;opacity:0;filter:blur(6px)}

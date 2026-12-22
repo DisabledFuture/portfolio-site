@@ -4,38 +4,25 @@ import './panels.css';
 const get=<T extends HTMLElement=HTMLElement>(s:string)=>document.querySelector<T>(s)!;
 const root=document.documentElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const pause=get<HTMLButtonElement>('.motion');
 const deck=get('.deck');
 const spread=get('.spread');
 const title=get('h2');
 const cover=get('.cover');
 const share=get<HTMLDialogElement>('#share');
-let paused=false;
-try {paused=localStorage.getItem('df-motion')==='off'} catch {}
-let moving=!reduce.matches && !paused;
+let moving=!reduce.matches;
 const select=pillNav(get('nav'),()=>moving);
-pause.hidden=false;
 const effects=lighting(moving);
-
-function setMotion(on:boolean) {
-  moving=on;
-  root.classList.toggle('still',!on);
-  root.classList.toggle('animated',on);
-  pause.title=on?'Pause motion':'Play motion';
-  pause.setAttribute('aria-label',pause.title);
-  effects.motion(on);
+function syncMotion() {
+  moving=!reduce.matches;
+  root.classList.toggle('still',!moving);
+  effects.motion(moving);
 }
-setMotion(moving);
+syncMotion();
+reduce.addEventListener('change',syncMotion);
 if(moving) {
   root.classList.add('arriving');
   setTimeout(()=>root.classList.remove('arriving'),1250);
 }
-pause.onclick=()=>{
-  paused=moving;
-  setMotion(!moving);
-  try {localStorage.setItem('df-motion',moving?'on':'off')} catch {}
-};
-reduce.onchange=()=>setMotion(!reduce.matches && !paused);
 
 let view='home';
 let focusFrom:HTMLElement=cover;

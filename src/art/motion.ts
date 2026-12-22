@@ -220,7 +220,7 @@ export function lighting(initialMotion:boolean) {
   }
   window.addEventListener('pointermove',point,{passive:true});
   window.addEventListener('pointerdown',e=>{
-    if(!moving || (e.target as Element).closest('.motion, dialog'))return;
+    if(!moving || (e.target as Element).closest('dialog'))return;
     point(e);held=true;
     wave[0]=mx-base.left;wave[1]=my-base.top;wave[2]=0;
     wake(1300);
