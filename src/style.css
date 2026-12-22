@@ -1,0 +1,209 @@
+@font-face {
+  font-family: Manrope;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  background: #000;
+  color: #fff;
+  font: 650 16px/1.5 Manrope, sans-serif;
+  --spring: cubic-bezier(.18,1.5,.34,1);
+  -webkit-text-size-adjust: 100%;
+}
+* {box-sizing: border-box}
+body,h1 {margin: 0}
+body {overflow-x: clip}
+a,button {font: inherit; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation}
+button {background: none; border: none; padding: 0; cursor: pointer}
+:focus-visible {outline: 3px solid #bab6ff; outline-offset: 5px}
+[hidden] {display: none!important}
+svg {display: block; flex-shrink: 0}
+main {
+  min-height: 100svh;
+  padding: max(24px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px,4.6svh,78px);
+  overflow: clip;
+}
+h1 {
+  position: relative;
+  font-size: clamp(54px,min(23vw,25svh),470px);
+  touch-action: pan-y pinch-zoom;
+  cursor: default;
+}
+.word {
+  display: block;
+  width: max-content;
+  margin: 0 auto;
+  padding-right: .05em;
+  font: 770 1em/.925 Manrope,sans-serif;
+  letter-spacing: -.05em;
+  font-kerning: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  background: linear-gradient(168deg,white 14%,#dedfea 47%,white 60%,#aaa7d6);
+  background-clip: text;
+  color: transparent;
+}
+.word i {display: inline-block; vertical-align: baseline}
+.word:nth-child(2) {
+  background: linear-gradient(176deg,white 10%,#8687a7 34%,#27273e 49%,#8a7cdd 73%,#fff 95%);
+  background-clip: text;
+  -webkit-text-stroke: 1px #d0ccff;
+}
+canvas {
+  position: absolute;
+  top: -12%;
+  left: -5%;
+  width: 110%;
+  height: 124%;
+  visibility: hidden;
+  pointer-events: none;
+}
+.ready canvas {visibility: visible}
+.ready .word {background: none; -webkit-text-stroke: 0}
+.glass {--sx: 30%; --sy: 4%}
+.glass,.indicator {
+  position: relative;
+  border-radius: 999px;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 54% 95% at var(--sx) var(--sy),#e5e9ff40,transparent 84%),
+    linear-gradient(165deg,#ffffff17,#ffffff03 53%,#d6d4ff10),
+    #0a0a12b8;
+  box-shadow: inset 0 1px 3px #ffffff61,inset 0 -2px 5px #d0cdff24,inset 2px 0 6px #7770da21,0 8px 25px #0004;
+}
+.glass::before,.indicator::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 1px;
+  z-index: 2;
+  border-radius: inherit;
+  background:
+    radial-gradient(90px 52px at var(--sx) var(--sy),white,transparent),
+    linear-gradient(155deg,#e6ebffca,#898aff3b 26%,#f0f1ff22 48%,#c3bffaaa 72%,#ffffff30);
+  mask: linear-gradient(white,white) content-box,linear-gradient(white,white);
+  mask-composite: exclude;
+}
+.portrait {
+  width: clamp(84px,18svh,240px);
+  max-width: 42vw;
+  aspect-ratio: 1;
+  padding: clamp(4px,.66svh,9px);
+  background: linear-gradient(142deg,#fafaffd9,#373460 25%,#090815 53%,#8e8ada 80%,#f5f4ff);
+  transform: perspective(650px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--scale,1));
+  transition: transform .35s ease-out;
+}
+.portrait img {
+  display: block;
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.14);
+}
+.portrait::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 1px;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 65% 55% at var(--sx) var(--sy),#fff8,#d3cdff13 46%,transparent 82%),
+    linear-gradient(147deg,#05114212 26%,#2b0ab51b 55%,#21054e63);
+  box-shadow: inset 1px 1px 5px #fff9,inset -1px -3px 8px #140f51bd,inset 0 0 15px 4px #0008;
+}
+.portrait:is(:hover,:focus-visible) {--scale: 1.06}
+.portrait,.indicator {overflow: hidden}
+.glint,.indicator::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: -20% -10%;
+  background: linear-gradient(112deg,transparent 33%,#f2f0ff2e 49%,#fff1 52%,transparent 63%);
+  transform: translateX(-98%);
+  animation: reflection 7.8s ease-in-out infinite;
+}
+.indicator::after {animation-delay: 1.05s}
+@keyframes reflection {
+  0%,65% {transform: translateX(-98%)}
+  100% {transform: translateX(98%)}
+}
+.portrait:active {--scale: .94}
+nav {
+  display: flex;
+  padding: 7px;
+  gap: 5px;
+  align-items: stretch;
+  margin-top: 1svh;
+  font-size: 16px;
+  font-weight: 730;
+  backdrop-filter: blur(12px) saturate(155%);
+  -webkit-backdrop-filter: blur(12px) saturate(155%);
+}
+nav a,.motion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  height: 50px;
+  border-radius: 99px;
+  text-shadow: 0 1px 5px #0009;
+  transition: transform .36s var(--spring);
+}
+nav a {padding: 0 24px}
+nav a svg:last-child {transition: transform .32s var(--spring)}
+nav a:hover svg:last-child {transform: translate(2px,-2px)}
+.motion {width: 50px}
+.motion .play,.still .motion .pause {display: none}
+.still .motion .play {display: block}
+nav :is(a,button):active {transform: scale(.92,1.05)}
+.indicator {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  top: 7px;
+  bottom: 7px;
+  left: 0;
+  width: calc(100% - 69px);
+  transform: translateX(7px);
+  background:
+    radial-gradient(ellipse 75% 124% at var(--sx) var(--sy),#cbd3ff6b,transparent 82%),
+    linear-gradient(112deg,#173bb875,#5c17c85c 53%,#74021e4a),#0b0b18aa;
+  box-shadow: inset 0 1px 4px #ffffff84,inset 2px -2px 7px #304dff94,inset -2px 0 7px #ff123b75,0 4px 12px #0004;
+}
+nav:has([hidden]) .indicator {width: calc(100% - 14px)}
+.still *, .still ::after {transition: none!important; animation: none!important}
+.still .portrait,.still nav a:hover svg:last-child {transform: none}
+@media (max-width: 640px) {
+  main {gap: clamp(25px,5.7svh,54px)}
+  .portrait {width: min(35vw,18svh)}
+  nav {font-size: 15px}
+  nav a,.motion {height: 46px}
+  .motion {width: 46px}
+}
+@media (max-height: 540px) {
+  main {gap: 3.3svh; padding-block: 12px}
+  .portrait {width: 18svh}
+  h1 {font-size: min(23vw,23svh)}
+  nav {font-size: 14px}
+  nav a,.motion {height: 40px}
+  .motion {width: 40px}
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {transition: none!important; animation: none!important}
+}
+@media (forced-colors: active) {
+  .ready canvas,.indicator {display: none}
+  .word {color: CanvasText; -webkit-text-stroke: 0}
+  nav {outline: 1px solid CanvasText}
+}
