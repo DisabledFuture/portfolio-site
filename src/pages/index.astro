@@ -1,45 +1,106 @@
 ---
 import Icon from '../components/Icon.astro';
+import Keepsake from '../components/Keepsake.astro';
+import Panels from '../components/Panels.astro';
 import font from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import '../style.css';
+import '../widgets.css';
 
 const name = 'DisabledFuture';
 const github = 'https://github.com/' + name;
+const collection = [
+  { id: 'projects', label: 'Projects', status: '0 projects', color: 'blue' },
+  { id: 'gallery', label: 'Gallery', status: '1 image', color: 'violet' },
+  { id: 'notes', label: 'Notes', status: '0 notes', color: 'red' }
+];
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-    <meta name="theme-color" content="#000000"/>
-    <meta name="description" content="DisabledFuture on GitHub."/>
+    <meta name="theme-color" content="#07070b"/>
+    <meta name="description" content="DisabledFuture’s personal space. Projects, gallery and notes."/>
     <title>{name}</title>
+    <noscript>
+      <style is:inline>
+        .shell .clock,.shell .red,.shell nav,.shell .tune,.shell .motion,.shell .actions button {display:none}
+        .shell main {grid-template-columns:repeat(2,minmax(0,1fr))}
+        .shell .profile {grid-column:span 2}
+      </style>
+    </noscript>
     <link rel="icon" type="image/svg+xml" href="/df.svg"/>
     <link rel="preload" as="font" type="font/woff2" href={font} crossorigin/>
   </head>
   <body>
-    <main>
-      <a class="portrait glass" href={github} target="_blank" rel="noopener" aria-label="Open DisabledFuture on GitHub">
-        <img src="/avatar.jpg" alt="DisabledFuture’s GitHub avatar" width="415" height="415" draggable="false"/>
-        <span class="glint" aria-hidden="true"></span>
-      </a>
-      <h1 aria-label={name}>
-        {['Disabled','Future'].map(word=><span class="word">{word}<i></i></span>)}
-        <canvas aria-hidden="true"></canvas>
-      </h1>
-      <nav class="glass" aria-label="Profile links and motion">
-        <span class="indicator" aria-hidden="true"></span>
-        <a href={github} target="_blank" rel="noopener">
-          <Icon name="github" size={20}/>GitHub<Icon name="out" size={14}/>
-        </a>
-        <button class="motion" aria-label="Pause motion" title="Pause motion" hidden>
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path class="pause" d="M4 3h4v14H4zM12 3h4v14h-4z"/>
-            <path class="play" d="M5 2L18 10 5 18Z"/>
-          </svg>
+    <div class="shell">
+      <header>
+        <a class="brand" href="./" aria-label="DisabledFuture home"><img src="/df.svg" width="62" height="35" alt="DF"/></a>
+        <nav class="glass" aria-label="Main">
+          <span class="indicator" aria-hidden="true"></span>
+          {['Home','Projects','Links'].map((label,i) => (
+            <a href={i ? '#'+label.toLowerCase() : '#home'} data-view={label.toLowerCase()} aria-current={!i?'page':undefined}>
+              <Icon name={label.toLowerCase()} size={17}/><span>{label}</span>
+            </a>
+          ))}
+        </nav>
+        <div class="tools">
+          <button class="glass circle tune" data-view="settings" aria-label="Appearance settings" aria-haspopup="dialog" title="Appearance" hidden>
+            <Icon name="sliders" size={21}/>
+          </button>
+        </div>
+      </header>
+
+      <main id="home">
+        <section class="tile profile glass" aria-labelledby="name">
+          <div class="film"><canvas aria-hidden="true"></canvas></div>
+          <div class="identity">
+            <a class="avatar" href="/avatar.jpg" data-view="gallery" aria-label="Open profile photo">
+              <img src="/avatar.jpg" alt="DisabledFuture’s GitHub avatar" width="415" height="415" draggable="false" fetchpriority="high"/>
+            </a>
+            <h1 id="name">{name}</h1>
+            <div class="actions">
+              <a class="github glass specular" href={github} target="_blank" rel="noopener">
+                <Icon name="github" size={19}/> GitHub <Icon name="out" size={15}/>
+              </a>
+              <button class="circle glass specular copy" data-copy title="Copy site link" aria-label="Copy site link" hidden><Icon name="links" size={21}/></button>
+            </div>
+          </div>
+        </section>
+        <button class="tile glass clock" aria-label="Local time. Switch clock format" title="Switch between 12 and 24 hours">
+          <span class="dial" aria-hidden="true">
+            <svg viewBox="-108 -108 216 216" width="216" height="216" fill="none">
+              {Array.from({length:60},(_,i)=>
+                <path transform={'rotate('+i*6+')'} d={'M0 -93v'+(i%5===0?12:5)} stroke={i%5===0?'#fff':'#d6d5ff'} stroke-width={i%5===0?3.5:1.5} stroke-linecap="round" opacity={i%5===0?.95:.60}/>)}
+            </svg>
+            <span class="hour hand"></span><span class="minute hand"></span><span class="second hand"></span>
+            <span class="pin"></span>
+          </span>
+          <span class="time" aria-hidden="true"><span class="digits"></span><small></small></span>
+          <span class="date"></span>
         </button>
-      </nav>
-    </main>
+
+        {collection.map(({id,label,status,color}) => (
+          <a class={'tile glass collection '+color} href={id==='gallery'?'/avatar.jpg':id==='projects'?github+'?tab=repositories':'#notes'} data-view={id} aria-haspopup="dialog">
+            <Keepsake kind={id} />
+            <span class="caption">
+              <span><strong>{label}</strong><small id={id+'-count'}>{status}</small></span>
+              <span class="circle glass"><Icon name="out" size={20}/></span>
+            </span>
+          </a>
+        ))}
+      </main>
+
+      <footer>
+        <span>© {new Date().getFullYear()} {name}</span>
+        <button class="motion" hidden>
+          <span class="motion-icon"><Icon name="pause" size={11}/><Icon name="play" size={11}/></span>
+          <span class="motion-label">Pause motion</span>
+        </button>
+      </footer>
+    </div>
+    <Panels github={github} />
+    <div id="toast" role="status" aria-live="polite"></div>
     <script>import '../main';</script>
   </body>
 </html>

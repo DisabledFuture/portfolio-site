@@ -1,0 +1,58 @@
+---
+import Icon from './Icon.astro';
+interface Props {github:string}
+const {github} = Astro.props;
+const views = ['Projects','Gallery','Notes','Links','Settings'];
+---
+{views.map(label => (
+  <dialog id={label.toLowerCase()} aria-labelledby={label+'-title'} class="glass panel">
+    <div class="panel-title">
+      <h2 id={label+'-title'}>{label==='Settings'?'Appearance':label}</h2>
+      <form method="dialog"><button class="circle glass specular" aria-label="Close"><Icon name="close"/></button></form>
+    </div>
+    {label==='Projects' && (
+      <div class="slots">
+        {['01','02','03'].map(n=>(
+          <div class="slot"><Icon name="projects" size={23}/><span>Project {n}</span><small>Empty</small></div>
+        ))}
+      </div>
+    )}
+    {label==='Gallery' && (
+      <>
+        <img class="photo" src="/avatar.jpg" alt="DisabledFuture’s full-color GitHub profile picture" width="415" height="415"/>
+        <a class="photo-link" download="DisabledFuture.jpg" href="/avatar.jpg">Profile photo <Icon name="download" size={18}/></a>
+      </>
+    )}
+    {label==='Notes' && (
+      <>
+        <label for="scratch">Your scratchpad</label>
+        <textarea id="scratch" maxlength="3500" placeholder="Write a note…" rows="7" spellcheck="true"></textarea>
+        <div class="storage"><small id="note-status">Saved only on this device</small><button id="clear" class="circle glass" aria-label="Clear note"><Icon name="trash" size={17}/></button></div>
+      </>
+    )}
+    {label==='Links' && (
+      <div class="link-list">
+        <a href={github} target="_blank" rel="noopener"><Icon name="github"/> GitHub <Icon name="out" size={17}/></a>
+        <a href={github+'/portfolio-site'} target="_blank" rel="noopener"><Icon name="code"/> Site source <Icon name="out" size={17}/></a>
+        <button data-copy><Icon name="links"/> Copy site link <Icon name="copy" size={17}/></button>
+        <input type="text" readonly aria-label="Site URL" hidden/>
+      </div>
+    )}
+    {label==='Settings' && (
+      <>
+        <fieldset>
+          <legend>Glass tint</legend>
+          <div class="swatches">
+            {['Prism','Cobalt','Violet','Ruby'].map((n,i)=>(
+              <label><input type="radio" name="tint" value={i} checked={i===0}/><span class="swatch"><Icon name="check"/></span>{n}</label>
+            ))}
+          </div>
+        </fieldset>
+        <label class="range-label" for="intensity">Glass intensity <output for="intensity">80%</output></label>
+        <div class="slider"><input id="intensity" type="range" min="10" max="100" value="80" step="1"/></div>
+        <label class="switch"><span>Motion</span><input type="checkbox" id="animated" role="switch" checked/></label>
+        <label class="switch"><span>24-hour clock</span><input type="checkbox" id="clock-mode" role="switch"/></label>
+      </>
+    )}
+  </dialog>
+))}

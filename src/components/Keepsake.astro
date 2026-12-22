@@ -1,0 +1,50 @@
+---
+import Icon from './Icon.astro';
+interface Props { kind: string }
+const {kind} = Astro.props;
+// Jimo Folder's tabbed back and three resting page offsets, in a 224-unit coordinate system.
+const pages = [{ x: 0.16, rise: 0, r: 3 }, { x: -0.17, rise: 0.05, r: -3.5 }, { x: 0, rise: 0.1, r: 0.5 }];
+---
+<span class="stage" aria-hidden="true">
+  {kind==='projects' && (
+    <span class="art folder">
+      <svg class="folder-back" width="224" height="196" viewBox="0 0 224 196">
+        <defs>
+          <linearGradient id="blue-backing" x2=".75" y2="1">
+            <stop stop-color="#b7deff"/><stop offset=".09" stop-color="#569eff"/>
+            <stop offset=".35" stop-color="#1245fc"/><stop offset="1" stop-color="#120890"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#blue-backing)" stroke="#b2dcff" stroke-width="1.8" d="M1 25Q1 1 25 1H78C96 1 96 21 114 21H199Q223 21 223 45V171Q223 195 199 195H25Q1 195 1 171Z"/>
+      </svg>
+      {pages.map(({x,rise,r})=><span class="page" style={'--x:'+x*100+'%;--rise:'+rise*100+'%;--r:'+r+'deg'}></span>)}
+      <span class="flap"><Icon name="code" size={43}/></span>
+    </span>
+  )}
+  {kind==='gallery' && (
+    <span class="art gallery">
+      <span class="slide rear"></span><span class="slide middle"></span>
+      <span class="slide picture">
+        <svg viewBox="0 0 152 124" width="152" height="124" fill="none">
+          <defs>
+            <linearGradient id="mountain" x1=".25" y1=".2" x2=".54" y2="1">
+              <stop stop-color="#ffffff"/><stop offset="1" stop-color="#e3d7ff" stop-opacity=".45"/>
+            </linearGradient>
+          </defs>
+          <circle cx="47" cy="40" r="12.5" fill="url(#mountain)"/>
+          <path d="M18 90 45 66Q50 61 56 66L68 76 99 45Q105 39 111 45L134 68 134 91Q134 103 122 103H30Q18 103 18 91Z" fill="url(#mountain)" stroke="#fff" stroke-opacity=".65" stroke-width="1.5"/>
+        </svg>
+      </span>
+    </span>
+  )}
+  {kind==='notes' && (
+    <span class="art journal">
+      <span class="bookback"></span><span class="paper"></span>
+      <span class="cover">
+        <span class="writing"><i></i><i></i><i></i></span>
+        <span class="rings">{Array.from({length:5},()=> <i></i>)}</span>
+      </span>
+      <span class="bookmark"></span>
+    </span>
+  )}
+</span>
