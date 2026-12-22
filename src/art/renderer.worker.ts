@@ -1,9 +1,8 @@
-import { createFilm, type Palette } from './glass';
+import { createFilm, type Layout } from './glass';
 
 export type Command =
   | { kind:'init', canvas:OffscreenCanvas }
-  | { kind:'resize', size:[number,number,number,number,number] }
-  | { kind:'tint', colors:Palette }
+  | { kind:'resize', layout:Layout }
   | { kind:'draw', time:number, light:Float32Array, wave:Float32Array };
 
 let film: Awaited<ReturnType<typeof createFilm>>;
@@ -23,8 +22,7 @@ self.onmessage=(e:MessageEvent<Command>)=>{
       cmd.canvas.addEventListener('webglcontextrestored',()=>init(cmd.canvas));
       void init(cmd.canvas);
       break;
-    case 'resize': film?.resize(...cmd.size);break;
-    case 'tint': film?.tint(cmd.colors);break;
+    case 'resize': film?.resize(cmd.layout);break;
     case 'draw':
       film?.paint(cmd.time,cmd.light,cmd.wave);
       self.postMessage('drawn');

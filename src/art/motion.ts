@@ -86,7 +86,7 @@ function rim(x:number,y:number,w:number,h:number) {
 }
 
 export function lighting(initialMotion:boolean) {
-  const root=document.documentElement, canvas=document.querySelector('canvas')!;
+  const canvas=document.querySelector('canvas')!;
   const tiles=Array.from(document.querySelectorAll<HTMLElement>('.tile')).map(el=>({
     el, x:new Spring(), y:new Spring(), press:new Spring(), active:false,
     bounds:{left:0,top:0,width:1,height:1}
@@ -97,29 +97,31 @@ export function lighting(initialMotion:boolean) {
   let mx=-500,my=-500,lx=mx,ly=my, held=false, pointer=false, quality=1, slow=0;
   let visible=true;
   const profile=tiles[0];
+  let stage=canvas.getBoundingClientRect();
   const observer=new IntersectionObserver(entries=>{
     visible=entries[0].isIntersecting;
-    if (visible) wake();
+    if (visible) {lastFilm=0;wake()}
   });
   observer.observe(canvas);
+  canvas.parentElement!.addEventListener('animationend',e=>{
+    if(e.animationName==='arrive') measure(false);
+  });
 
   function wake(duration=0) {
     until=Math.max(until,performance.now()+duration);
     if(!frame && !document.hidden) frame=requestAnimationFrame(draw);
   }
-  function tint() {
-    film?.tint(getComputedStyle(root));
-    lastFilm=0;
-    wake();
-  }
-  function measure(resize=true){
-    for(const tile of tiles) {
-      if (!tile.el.offsetParent) continue;
-      const parent=tile.el.offsetParent.getBoundingClientRect();
-      tile.bounds={left:parent.left+tile.el.offsetLeft,top:parent.top+tile.el.offsetTop,
-        width:tile.el.offsetWidth,height:tile.el.offsetHeight};
+  function measure(resize=true) {
+    stage=canvas.getBoundingClientRect();
+    for(const tile of tiles) tile.bounds=tile.el.getBoundingClientRect();
+    if (resize && film && stage.width && stage.height) {
+      const panes=tiles.map(({el,bounds:r})=>({
+        x:r.left-stage.left, y:stage.bottom-r.top-r.height, width:r.width,height:r.height,
+        radius:parseFloat(getComputedStyle(el).borderTopLeftRadius)
+      }));
+      film.resize({width:stage.width,height:stage.height,density:Math.min(devicePixelRatio,1.8)*quality,panes});
     }
-    if (resize) film?.resize(profile.bounds.width,profile.bounds.height,quality);
+    if (!resize && !moving) return;
     lastFilm=0;
     wake(100);
   }
@@ -161,14 +163,13 @@ export function lighting(initialMotion:boolean) {
       else if (ms<20) slow=Math.max(0,slow-1);
       if (slow>16 && quality===1) {
         quality=.72;
-        film.resize(profile.bounds.width,profile.bounds.height,quality);
+        measure();
       }
       if (!lastFilm||busy||now-lastFilm>=32) {
-        const r=profile.bounds;
         const step=lastFilm?Math.min(.08,(now-lastFilm)/1000):0;
         if (moving) time+=step;
-        light[0]=(lx-r.left)/r.width;
-        light[1]=1-(ly-r.top)/r.height;
+        light[0]=lx-stage.left;
+        light[1]=stage.bottom-ly;
         light[2]+=((pointer?1:0)-light[2])*(1-Math.exp(-step*10));
         light[3]+=((held?1:0)-light[3])*(1-Math.exp(-step*14));
         if (moving) wave[2]=Math.min(9,wave[2]+step*1.32);
@@ -186,14 +187,17 @@ export function lighting(initialMotion:boolean) {
     pointer=true;
     wake(820);
   }
-  function leave() {pointer=held=false;wake(870)}
+  function leave() {
+    if (!moving) return;
+    pointer=held=false;
+    wake(870);
+  }
   window.addEventListener('pointermove',point,{passive:true});
   window.addEventListener('pointerdown',e=>{
-    if (!moving || (e.target as Element).closest('dialog')) return;
+    if (!moving || (e.target as Element).closest('dialog,.motion')) return;
     point(e);held=true;
-    const r=profile.bounds;
-    wave[0]=(mx-r.left)/r.width;
-    wave[1]=1-(my-r.top)/r.height;
+    wave[0]=mx-stage.left;
+    wave[1]=stage.bottom-my;
     wave[2]=0;
     for(const {el,bounds} of tiles){
       const x=mx-bounds.left,y=my-bounds.top;
@@ -211,6 +215,7 @@ export function lighting(initialMotion:boolean) {
     }
   },{passive:true});
   window.addEventListener('pointerup',e=>{
+    if (!moving) return;
     held=false;
     if (e.pointerType!=='mouse') pointer=false;
     wake(900);
@@ -222,7 +227,7 @@ export function lighting(initialMotion:boolean) {
     if (document.hidden) { cancelAnimationFrame(frame);frame=0;pointer=held=false }
     else {lastFilm=0;wake(800)}
   });
-  for(const el of document.querySelectorAll<HTMLElement>('.specular,.tune,nav,.caption .circle')){
+  for(const el of document.querySelectorAll<HTMLElement>('.specular,nav,.caption .circle')){
     el.onpointermove=e=>{
       if(!moving)return;
       const {left,top,width,height}=el.getBoundingClientRect();
@@ -237,10 +242,10 @@ export function lighting(initialMotion:boolean) {
   // Wait for the native layout to paint before requesting a GPU context.
   requestAnimationFrame(()=>setTimeout(()=>startRenderer(canvas,renderer=>{
     film=renderer;
-    if(film){measure();tint()}
+    if(film)measure();
   }),160));
   return {
-    tint,measure,
+    measure,
     motion(on:boolean) {
       moving=on;
       if (!on) {

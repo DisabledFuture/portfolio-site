@@ -1,29 +1,16 @@
 import FilmWorker from './renderer.worker?worker&inline';
 import type { Command } from './renderer.worker';
-import { createFilm, type Palette } from './glass';
+import { createFilm, type Layout } from './glass';
 
 type Film=NonNullable<Awaited<ReturnType<typeof createFilm>>>;
 export interface Renderer {
-  resize:(width:number,height:number,quality:number)=>void;
-  tint:(style:CSSStyleDeclaration)=>void;
+  resize:Film['resize'];
   paint:Film['paint'];
 }
 
-// Only the profile is drawn off-thread. The rest is always native HTML.
+// Only the glass material moves to a worker. All controls remain native HTML.
 export function startRenderer(canvas:HTMLCanvasElement, available:(renderer?:Renderer)=>void) {
   const mark=(ready:boolean)=>document.documentElement.classList.toggle('ready',ready);
-  const wrap=(target:Film):Renderer=>({
-    resize(w,h,quality){
-      const radius=parseFloat(getComputedStyle(canvas.parentElement!).borderRadius);
-      target.resize(w,h,quality,window.devicePixelRatio,radius);
-    },
-    tint(style){
-      const read=(name:string)=>style.getPropertyValue('--'+name).trim().split(/\s+/).map(v=>Number(v)/255);
-      const palette:Palette={Blue:read('blue'),Purple:read('violet'),Red:read('red'),intensity:Number(style.getPropertyValue('--shine'))};
-      target.tint(palette);
-    },
-    paint:target.paint
-  });
   const lost=()=>{mark(false);available(undefined)};
   if (typeof Worker!=='undefined' && 'transferControlToOffscreen' in canvas && typeof OffscreenCanvas!=='undefined') {
     let worker:Worker|undefined;
@@ -32,16 +19,15 @@ export function startRenderer(canvas:HTMLCanvasElement, available:(renderer?:Ren
       const post=(command:Command)=>engine.postMessage(command);
       // Coalesce stale cursor samples if the GPU is slower than the display.
       let pending:Command|undefined, busy=false, shown=false;
-      const port=wrap({
-        resize:(...size)=>post({kind:'resize',size}),
-        tint:colors=>post({kind:'tint',colors}),
+      const port:Renderer={
+        resize:(layout:Layout)=>post({kind:'resize',layout}),
         paint(time,light,wave){
           const command:Command={kind:'draw',time,light,wave};
           if(busy){pending=command;return}
           busy=true;
           post(command);
         }
-      });
+      };
       engine.onmessage=({data})=>{
         if (data==='ready') available(port);
         else if (data==='drawn'){
@@ -65,8 +51,7 @@ export function startRenderer(canvas:HTMLCanvasElement, available:(renderer?:Ren
     try {
       const engine=await createFilm(canvas);
       if(!engine)return;
-      const wrapped=wrap(engine);
-      available({...wrapped,paint(...args){engine!.paint(...args);mark(true)}});
+      available({...engine,paint(...args){engine.paint(...args);mark(true)}});
     } catch {lost()}
   }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost()});

@@ -4,7 +4,7 @@ This is a static Astro site. Use Node 22.24 or a compatible newer release. Run `
 
 ## Content
 
-The home screen uses the full-color GitHub avatar saved with the site. The Projects panel has three empty slots. The Notes panel is a scratchpad for the current visitor. Its text, motion preference, glass tint, intensity and clock format stay in the browser. No account or database is involved.
+The home screen has a profile with the original full-color GitHub avatar and a Projects folder. Its three slots stay empty until real work is added. Links opens a panel with GitHub, the source repository and a copy-link action. Only the visitor’s motion preference is saved locally.
 
 ## Component sources
 
@@ -13,15 +13,14 @@ The starting point was the [Jimo catalog at 76ffb30](https://github.com/chengang
 | Component in Jimo | How it fits this page |
 | --- | --- |
 | [Magic Bento](https://reactbits.dev/c/components/magic-bento) | A shared pointer, cached panel positions, spring response and a click wave across adjacent panels. |
-| [Glass Surface](https://reactbits.dev/c/components/glass-surface) | A single WebGL context bends live light at the glass edge, with a different displacement per color channel. |
-| [Silk](https://reactbits.dev/c/backgrounds/silk) and [Gradient Blinds](https://reactbits.dev/c/backgrounds/gradient-blinds) | The first shader draws moving folds into a smaller texture. The second passes that light through vertical flutes and adds a pointer response. |
+| [Glass Surface](https://reactbits.dev/c/components/glass-surface) | The refraction and RGB displacement idea informed a new fragment shader for both cards. Each color channel focuses at a slightly different depth in the curved edge. |
 | [Specular Button](https://reactbits.dev/c/components/specular-button) | Perimeter math places the highlight along a capsule as the pointer travels over it. |
 | [Profile Card](https://reactbits.dev/c/components/profile-card) | The avatar responds to movement at a different depth from the card. Its original colors are preserved. |
 | [Pill Nav](https://reactbits.dev/c/components/pill-nav) | Two spring-driven edges stretch and compress the selected tab. Keyboard focus also moves it. |
 | [Folder](https://reactbits.dev/c/components/folder) | The Projects folder uses the tabbed back, offset paper positions and hinged flap adapted to inline SVG and CSS. |
-| [Counter](https://reactbits.dev/c/components/counter) | The local clock rolls changed digits by the shortest path. Tapping changes the hour format. |
-| [Elastic Slider](https://reactbits.dev/c/components/elastic-slider) | The intensity control stretches at its ends while retaining native keyboard input. |
 
 ## Rendering
 
-The glass effect stays inside the profile card. It uses two passes, a pixel budget, a lower idle rate and a quality adjustment on slower frames. Motion can be paused. Browsers without WebGL use CSS lighting. All runtime assets come from the same origin. There is no remote component loader or audio player.
+One transparent WebGL 2 canvas sits behind both cards. Each card has its own viewport, drawn in one pass. The shader computes a curved surface normal, bends and reflects virtual studio lighting and moves highlights with the pointer and tap waves. The colored caustics approximate light traveling through thick glass. No screen capture, rendered image sequence or environment map is required.
+
+Where supported, an OffscreenCanvas worker renders at most 720,000 pixels. The renderer slows down when idle, reduces resolution during sustained slow frames and sleeps when the page is hidden. Reduced motion and the pause button both stop continuous rendering. The controls stay in HTML. Browsers without WebGL use CSS highlights and shadows. All runtime assets come from the same origin.
